@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  qiskit-sim:
+    build: .
+    container_name: qiskit_grover_demo
+    ports:
+      - "8888:8888"
+    volumes:
+      - .:/app
+    environment:
+      - PYTHONUNBUFFERED=1

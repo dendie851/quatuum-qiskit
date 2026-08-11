@@ -1,0 +1,33 @@
+[ INPUT ]
+  Target Hash (8 / '1000')
+          │
+          ▼
+┌───────────────────┐
+│ 1. INITIALIZATION │  Set 4 Qubit ke status dasar |0000>
+└─────────┬─────────┘
+          │
+          ▼
+┌───────────────────┐
+│  2. SUPERPOSITION │  Terapkan Gerbang Hadamard (H)
+└─────────┬─────────┘  Membuat 16 kemungkinan (0-15) eksis sekaligus
+          │
+          ▼ ◄────────────────────────────────────────┐
+┌───────────────────┐                                │
+│ 3. QUANTUM ORACLE │  Menebak Hash(x) secara paralel│ (Ulangi
+└─────────┬─────────┘  Tandai x='0101' (5) dengan    │  2x Iterasi)
+          │            fase negatif (-)              │
+          ▼                                          │
+┌───────────────────┐                                │
+│ 4. DIFFUSER GATE  │  Amplikasi Gelombang:          │
+└─────────┬─────────┘  Gumpalan jawaban benar (5)    │
+          │            diperbesar, sisanya dikecilkan│
+          └──────────────────────────────────────────┘
+          │
+          ▼
+┌───────────────────┐
+│  5. MEASUREMENT   │  Superposisi runtuh (collapse)
+└─────────┬─────────┘  Qubit berubah menjadi Bit Klasik
+          │
+          ▼
+      [ OUTPUT ]
+  Terdeteksi x = '0101' (91.5% kemunculan / 937 shots)
