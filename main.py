@@ -1,133 +1,77 @@
-import math
-import time
-import numpy as np
+import matplotlib.pyplot as plt
 from qiskit import QuantumCircuit, transpile
 from qiskit_aer import AerSimulator
 
 # ==========================================
-# 1. PREPARASI HASH & PARAMETER PIN (14 QUBIT)
+# 1. SISTEM GEMBOK RAHASIA (BLACK BOX)
+# Ini adalah sistem luar/gembok yang dipasang.
+# Komputer kuantum tidak membaca nilai angka di sini.
 # ==========================================
-# 14 Qubit = 2^14 = 16.384 kombinasi (Sangat cukup untuk PIN 4-digit: 0000 - 9999)
-N_QUBITS = 14
-TARGET_PIN_DEC = 7482  # PIN 4-digit yang ingin dicari
+def gembok_rahasia(circuit):
+    """
+    Oracle: Memberi pembalikan fasa (sinyal) pada kombinasi 
+    kunci yang cocok tanpa membocorkan angkanya secara langsung.
+    """
+    circuit.x(1)                                    # Transformasi bit kunci
+    circuit.h(2); circuit.mcx([0, 1], 2); circuit.h(2) # Phase Flip
+    circuit.x(1)                                    # Kembalikan kondisi bit
 
-# Format PIN ke string biner sepanjang 14-bit
-TARGET_PIN_BIN = format(TARGET_PIN_DEC, f'0{N_QUBITS}b')
-
-# Contoh Rumus Toy-Hash: (x + 300) mod 16384
-HASH_OFFSET = 300
-TARGET_HASH_DEC = (TARGET_PIN_DEC + HASH_OFFSET) % (2**N_QUBITS)
-TARGET_HASH_BIN = format(TARGET_HASH_DEC, f'0{N_QUBITS}b')
-
-print("==================================================")
-print(f" DEMO PERETASAN PIN METODE HASH ({N_QUBITS}-QUBIT)")
-print("==================================================")
-print(f"Target Hash Diketahui (Desimal) : {TARGET_HASH_DEC}")
-print(f"Target Hash Diketahui (Biner)   : {TARGET_HASH_BIN}")
-print(f"Mencari Nilai Input PIN Asli...")
-print("==================================================\n")
-
-# ==========================================
-# 2. KONSTRUKSI SIRKUIT DINAMIS
-# ==========================================
-
-def build_hash_oracle(n_qubits, target_bin):
-    """Oracle Dinamis untuk Menandai State Biner Target"""
-    qc = QuantumCircuit(n_qubits, name="Hash_Oracle")
-    
-    # Reversi bit untuk penyesuaian endianness Qiskit
-    reversed_target = target_bin[::-1]
-    
-    # Flip bit '0' menjadi '1'
-    for i, bit in enumerate(reversed_target):
-        if bit == '0':
-            qc.x(i)
-            
-    # Multi-controlled Phase Flip (Multi-Controlled Z)
-    qc.h(n_qubits - 1)
-    qc.mcx(list(range(n_qubits - 1)), n_qubits - 1)
-    qc.h(n_qubits - 1)
-    
-    # Kembalikan kondisi bit
-    for i, bit in enumerate(reversed_target):
-        if bit == '0':
-            qc.x(i)
-            
-    return qc.to_gate()
-
-def build_diffuser(n_qubits):
-    """Operator Diffuser Dinamis"""
-    qc = QuantumCircuit(n_qubits, name="Diffuser")
-    qc.h(range(n_qubits))
-    qc.x(range(n_qubits))
-    
-    qc.h(n_qubits - 1)
-    qc.mcx(list(range(n_qubits - 1)), n_qubits - 1)
-    qc.h(n_qubits - 1)
-    
-    qc.x(range(n_qubits))
-    qc.h(range(n_qubits))
-    return qc.to_gate()
+def diffuser(circuit):
+    """
+    Amplifier: Memperbesar amplitudo gelombang yang diberi sinyal oleh gembok.
+    """
+    circuit.h([0, 1, 2]); circuit.x([0, 1, 2])
+    circuit.h(2); circuit.mcx([0, 1], 2); circuit.h(2)
+    circuit.x([0, 1, 2]); circuit.h([0, 1, 2])
 
 
 # ==========================================
-# 3. PERAKITAN SIRKUIT GROVER
+# 2. PROSES PEMROGRAMAN KOMPUTER KUANTUM
+# (Komputer kuantum hanya berhubungan dengan fungsi gembok)
 # ==========================================
-qc_grover = QuantumCircuit(N_QUBITS, N_QUBITS)
+N_QUBITS = 3
+qc = QuantumCircuit(N_QUBITS, N_QUBITS)
 
-# Step A: Inisialisasi Superposisi
-qc_grover.h(range(N_QUBITS))
+print("==========================================")
+print("  PROSES PENCARIAN PIN KOMPUTER KUANTUM   ")
+print("==========================================")
+print("1. Membuka seluruh kemungkinan (Superposisi 000 - 111)...")
+# STEP A: Superposisi Awal (Buka semua kemungkinan sekaligus)
+qc.h([0, 1, 2])
 
-# Step B: Hitung Jumlah Iterasi Grover Optimal: ≈ (pi / 4) * sqrt(2^N)
-total_states = 2**N_QUBITS
-iterations = math.floor((math.pi / 4) * math.sqrt(total_states))
+print("2. Mengirim gelombang kuantum ke gembok & memutar amplitudo (2 Iterasi)...")
+# STEP B: Terapkan Algoritma Grover (2 Iterasi)
+for _ in range(2):
+    gembok_rahasia(qc)  # Komputer kuantum hanya memanggil gembok
+    diffuser(qc)        # Komputer kuantum memperbesar sinyalnya
 
-print(f"Ruang Pencarian Total : {total_states:,} kemungkinan state")
-print(f"Iterasi Grover Optimal : {iterations} kali iterasi kuantum\n")
-
-# Panggil Oracle dan Diffuser sesuai jumlah iterasi
-oracle_gate = build_hash_oracle(N_QUBITS, TARGET_PIN_BIN)
-diffuser_gate = build_diffuser(N_QUBITS)
-
-start_time = time.time()
-for _ in range(iterations):
-    qc_grover.append(oracle_gate, range(N_QUBITS))
-    qc_grover.append(diffuser_gate, range(N_QUBITS))
-
-# Step C: Pengukuran
-qc_grover.measure(range(N_QUBITS), range(N_QUBITS))
+# STEP C: Ukur Hasil Keadaan Kuantum
+qc.measure([0, 1, 2], [0, 1, 2])
 
 
 # ==========================================
-# 4. SIMULASI & EKSEKUSI
+# 3. SIMULASI EKSEKUSI & SENSUS PENGUKURAN
 # ==========================================
 simulator = AerSimulator()
+transpiled_qc = transpile(qc, simulator)
 
-# Transpile sirkuit kustom menjadi gerbang dasar
-transpiled_circuit = transpile(qc_grover, simulator)
-
-# Eksekusi sirkuit
+# Eksekusi sirkuit sebanyak 1024 kali pengujian (shots)
 shots = 1024
-result = simulator.run(transpiled_circuit, shots=shots).result()
-execution_time = time.time() - start_time
+result = simulator.run(transpiled_qc, shots=shots).result()
 counts = result.get_counts()
 
-# Cari hasil dengan frekuensi terbanyak
-found_bin = max(counts, key=counts.get)
-found_dec = int(found_bin, 2)
-found_shots = counts[found_bin]
-accuracy = (found_shots / shots) * 100
+# ==========================================
+# 4. KESIMPULAN (DILIHAT DARI SENSUS TERBANYAK)
+# ==========================================
+# Mengambil kunci dengan hasil suara terbanyak
+hasil_terbanyak = max(counts, key=counts.get)
+jumlah_suara = counts[hasil_terbanyak]
+persentase = (jumlah_suara / shots) * 100
 
-print("--- HASIL PENGUKURAN KUANTUM ---")
-print(f"Waktu Eksekusi Simulasi : {execution_time:.4f} detik")
-print(f"Kombinasi Biner Terpilih : {found_bin}")
-print(f"PIN Input Terdeteksi     : {found_dec}")
-print(f"Tingkat Akurasi          : {accuracy:.2f}% ({found_shots}/{shots} shots)")
-
-# Verifikasi Hasil secara Klasik
-calculated_hash = (found_dec + HASH_OFFSET) % total_states
-if calculated_hash == TARGET_HASH_DEC:
-    print("\n[BERHASIL] Komputer kuantum menemukan PIN asli yang cocok!")
-    print(f"Bukti Verifikasi: ({found_dec} + {HASH_OFFSET}) mod {total_states} = {calculated_hash} (Sesuai dengan Hash Target)")
-else:
-    print("\n[GAGAL] Hasil tidak cocok.")
+print("\n--- HASIL SENSUS PENGUKURAN (1024 SHOTS) ---")
+print(f"Distribusi Pengukuran : {counts}")
+print("------------------------------------------")
+print(f"Kombinasi Biner Terpilih (Suara Terbanyak) : {hasil_terbanyak}")
+print(f"Hasil Konversi ke Desimal                  : {int(hasil_terbanyak, 2)}")
+print(f"Tingkat Keyakinan Kuantum                  : {persentase:.1f}% ({jumlah_suara}/{shots} kali)")
+print("==========================================")
