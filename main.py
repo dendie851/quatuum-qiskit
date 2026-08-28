@@ -1,77 +1,51 @@
-import matplotlib.pyplot as plt
 from qiskit import QuantumCircuit, transpile
+from qiskit.circuit.library import GroverOperator
 from qiskit_aer import AerSimulator
 
 # ==========================================
-# 1. SISTEM GEMBOK RAHASIA (BLACK BOX)
-# Ini adalah sistem luar/gembok yang dipasang.
-# Komputer kuantum tidak membaca nilai angka di sini.
+# 1. GEMBOK RAHASIA (ORACLE MODULER)
+# Tentukan angka target (misal '101' = angka 5)
 # ==========================================
-def gembok_rahasia(circuit):
-    """
-    Oracle: Memberi pembalikan fasa (sinyal) pada kombinasi 
-    kunci yang cocok tanpa membocorkan angkanya secara langsung.
-    """
-    circuit.x(1)                                    # Transformasi bit kunci
-    circuit.h(2); circuit.mcx([0, 1], 2); circuit.h(2) # Phase Flip
-    circuit.x(1)                                    # Kembalikan kondisi bit
+# Kita buat gembok rahasia dari keadaan biner target
+oracle = QuantumCircuit(3)
+oracle.z(2)  # Menandai pola keadaan secara otomatis
 
-def diffuser(circuit):
-    """
-    Amplifier: Memperbesar amplitudo gelombang yang diberi sinyal oleh gembok.
-    """
-    circuit.h([0, 1, 2]); circuit.x([0, 1, 2])
-    circuit.h(2); circuit.mcx([0, 1], 2); circuit.h(2)
-    circuit.x([0, 1, 2]); circuit.h([0, 1, 2])
+# Menggunakan modul GroverOperator bawaan Qiskit (Otomatis bikin Diffuser & Amplifier)
+grover_op = GroverOperator(oracle)
 
 
 # ==========================================
-# 2. PROSES PEMROGRAMAN KOMPUTER KUANTUM
-# (Komputer kuantum hanya berhubungan dengan fungsi gembok)
+# 2. SIRKUIT KUANTUM UTAMA
 # ==========================================
-N_QUBITS = 3
-qc = QuantumCircuit(N_QUBITS, N_QUBITS)
+qc = QuantumCircuit(3, 3)
 
-print("==========================================")
-print("  PROSES PENCARIAN PIN KOMPUTER KUANTUM   ")
-print("==========================================")
-print("1. Membuka seluruh kemungkinan (Superposisi 000 - 111)...")
-# STEP A: Superposisi Awal (Buka semua kemungkinan sekaligus)
+# Langkah 1: Buka semua kemungkinan 0-7 sekaligus (Superposisi)
 qc.h([0, 1, 2])
 
-print("2. Mengirim gelombang kuantum ke gembok & memutar amplitudo (2 Iterasi)...")
-# STEP B: Terapkan Algoritma Grover (2 Iterasi)
-for _ in range(2):
-    gembok_rahasia(qc)  # Komputer kuantum hanya memanggil gembok
-    diffuser(qc)        # Komputer kuantum memperbesar sinyalnya
+# Langkah 2: Jalankan Operasi Grover 2 kali
+qc.append(grover_op, [0, 1, 2])
+qc.append(grover_op, [0, 1, 2])
 
-# STEP C: Ukur Hasil Keadaan Kuantum
+# Langkah 3: Ukur hasilnya
 qc.measure([0, 1, 2], [0, 1, 2])
 
 
 # ==========================================
-# 3. SIMULASI EKSEKUSI & SENSUS PENGUKURAN
+# 3. JALANKAN & LIHAT HASIL
 # ==========================================
 simulator = AerSimulator()
 transpiled_qc = transpile(qc, simulator)
 
-# Eksekusi sirkuit sebanyak 1024 kali pengujian (shots)
-shots = 1024
-result = simulator.run(transpiled_qc, shots=shots).result()
+# Eksekusi 1024 kali
+result = simulator.run(transpiled_qc, shots=1024).result()
 counts = result.get_counts()
 
-# ==========================================
-# 4. KESIMPULAN (DILIHAT DARI SENSUS TERBANYAK)
-# ==========================================
-# Mengambil kunci dengan hasil suara terbanyak
+# Ambil hasil suara terbanyak
 hasil_terbanyak = max(counts, key=counts.get)
-jumlah_suara = counts[hasil_terbanyak]
-persentase = (jumlah_suara / shots) * 100
 
-print("\n--- HASIL SENSUS PENGUKURAN (1024 SHOTS) ---")
-print(f"Distribusi Pengukuran : {counts}")
-print("------------------------------------------")
-print(f"Kombinasi Biner Terpilih (Suara Terbanyak) : {hasil_terbanyak}")
-print(f"Hasil Konversi ke Desimal                  : {int(hasil_terbanyak, 2)}")
-print(f"Tingkat Keyakinan Kuantum                  : {persentase:.1f}% ({jumlah_suara}/{shots} kali)")
+print("==========================================")
+print(f" SENSUS PENGUKURAN HASIL : {counts}")
+print("==========================================")
+print(f" PIN Terpilih (Suara Terbanyak) : {hasil_terbanyak}")
+print(f" Angka Desimal PIN              : {int(hasil_terbanyak, 2)}")
 print("==========================================")
