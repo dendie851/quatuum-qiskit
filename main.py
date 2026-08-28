@@ -3,49 +3,47 @@ from qiskit.circuit.library import GroverOperator
 from qiskit_aer import AerSimulator
 
 # ==========================================
-# 1. GEMBOK RAHASIA (ORACLE MODULER)
-# Tentukan angka target (misal '101' = angka 5)
+# 1. ORACLE GROUP (QUBIT 2 = 1)
 # ==========================================
-# Kita buat gembok rahasia dari keadaan biner target
-oracle = QuantumCircuit(3)
-oracle.z(2)  # Menandai pola keadaan secara otomatis
+oracle = QuantumCircuit(4)
+oracle.z(2)  # Menandai seluruh kelompok state yang Qubit 2-nya bernilai 1
 
-# Menggunakan modul GroverOperator bawaan Qiskit (Otomatis bikin Diffuser & Amplifier)
 grover_op = GroverOperator(oracle)
 
+# ==========================================
+# 2. SIRKUIT UTAMA
+# ==========================================
+qc = QuantumCircuit(4, 4)
+qc.h([0, 1, 2, 3])  # Superposisi awal
+
+# Memasukkan Group Grover Operator
+qc.append(grover_op, [0, 1, 2, 3])
+
+qc.measure([0, 1, 2, 3], [0, 1, 2, 3])
 
 # ==========================================
-# 2. SIRKUIT KUANTUM UTAMA
-# ==========================================
-qc = QuantumCircuit(3, 3)
-
-# Langkah 1: Buka semua kemungkinan 0-7 sekaligus (Superposisi)
-qc.h([0, 1, 2])
-
-# Langkah 2: Jalankan Operasi Grover 2 kali
-qc.append(grover_op, [0, 1, 2])
-qc.append(grover_op, [0, 1, 2])
-
-# Langkah 3: Ukur hasilnya
-qc.measure([0, 1, 2], [0, 1, 2])
-
-
-# ==========================================
-# 3. JALANKAN & LIHAT HASIL
+# 3. EKSEKUSI DAN ANALISIS SENSUS
 # ==========================================
 simulator = AerSimulator()
 transpiled_qc = transpile(qc, simulator)
-
-# Eksekusi 1024 kali
 result = simulator.run(transpiled_qc, shots=1024).result()
 counts = result.get_counts()
 
-# Ambil hasil suara terbanyak
-hasil_terbanyak = max(counts, key=counts.get)
+# Saring hanya kelompok state yang memenuhi syarat Qubit 2 = 1
+# Qiskit membaca string biner dari kanan ke kiri: index [1] adalah Qubit 2
+kelompok_target = {state: shot for state, shot in counts.items() if state[1] == '1'}
 
+# Cari hasil dengan sensus terbesar di dalam kelompok target tersebut
+terbesar_di_kelompok = max(kelompok_target, key=kelompok_target.get)
+total_shots_kelompok = sum(kelompok_target.values())
+
+# ==========================================
+# 4. HASIL AKHIR
+# ==========================================
 print("==========================================")
-print(f" SENSUS PENGUKURAN HASIL : {counts}")
+print(f" SENSUS HASIL MEASUREMENT  : {counts}")
 print("==========================================")
-print(f" PIN Terpilih (Suara Terbanyak) : {hasil_terbanyak}")
-print(f" Angka Desimal PIN              : {int(hasil_terbanyak, 2)}")
+print(f" Total Sensus Kelompok (Qubit 2 = 1) : {total_shots_kelompok} / 1024 Shots")
+print(f" Kode Biner Terbesar di Kelompok    : {terbesar_di_kelompok}")
+print(f" Jumlah Sensus Terbesar             : {kelompok_target[terbesar_di_kelompok]} Shots")
 print("==========================================")
