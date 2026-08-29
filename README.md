@@ -1,189 +1,217 @@
-# ⚛️ Quatuum Qiskit — Sirkuit Kuantum Kustom (GHZ-3, 10 Qubit)
+# ⚛️ Quantum Physics & IBM Qiskit Quantum Computing
 
-Proyek ini merancang, menganalisis, dan mensimulasikan sirkuit kuantum kustom menggunakan **Qiskit** dan **Qiskit Aer**.
+This repository contains a comprehensive guide and hands-on laboratory implementation for quantum computing using IBM Qiskit and OpenQASM. It demonstrates quantum physics fundamentals, resonance simulation, and Grover's algorithm applied to a 4-qubit drug molecular formula search on both local simulators (`AerSimulator`) and real IBM Quantum hardware.
 
-## 📋 Spesifikasi Sirkuit
-
-| Parameter | Nilai |
-|-----------|-------|
-| Jumlah qubit | 10 |
-| Gate | `H(q0)`, `CNOT(q0→q1)`, `CNOT(q0→q2)` |
-| Simulator | Qiskit Aer (ideal, tanpa noise) |
-| Shots | 2048 |
-
----
-
-## 🧠 1. Analisis Teoretis
-
-### State Awal
-Semua 10 qubit dimulai pada `|0⟩`:
-
-```
-|ψ₀⟩ = |0000000000⟩
-```
-
-### Setelah Gerbang Hadamard pada q0
-Gerbang Hadamard menciptakan superposisi:
-
-```
-H|0⟩ = (1/√2)(|0⟩ + |1⟩)
-
-|ψ₁⟩ = (1/√2)(|0⟩ + |1⟩) ⊗ |0⟩⁹
-```
-
-### Setelah CNOT(q0→q1)
-CNOT mengentangle q1 mengikuti state q0. Jika q0 = |1⟩, q1 dibalik:
-
-```
-|ψ₂⟩ = (1/√2)(|000⟩ + |110⟩) ⊗ |0⟩⁷
-```
-
-### Setelah CNOT(q0→q2)
-CNOT kedua memperluas entanglement ke q2 — sekarang tiga qubit (0,1,2)
-terjerat sempurna membentuk **GHZ-3 (Greenberger–Horne–Zeilinger)**:
-
-```
-|ψ₃⟩ = (1/√2)(|000⟩ + |111⟩) ⊗ |0⟩⁷
-```
-
-### State Akhir
-```
-|ψ_final⟩ = (1/√2)(|0000000000⟩ + |1110000000⟩)
-```
-
-### Tabel Probabilitas (ideal)
-
-| Basis State (fisika) | Probabilitas | Ekspektasi Shots (2048) |
-|----------------------|--------------|--------------------------|
-| `0000000000` | 1/2 = 50% | 1024 |
-| `1110000000` | 1/2 = 50% | 1024 |
-| lainnya | 0 | 0 |
-
-> **Catatan urutan bit Qiskit:** Qiskit menampilkan bitstring paling signifikan di kiri
-> (qubit indeks terbesar di paling kiri). Jadi dalam histogram, kedua hasil akan tampil
-> sebagai `0000000000` dan `0000000111` (nilai desimal 7), bukan `1110000000`.
+## Table of Contents
+- [⚛️ Quantum Physics \& IBM Qiskit Quantum Computing](#️-quantum-physics--ibm-qiskit-quantum-computing)
+  - [Table of Contents](#table-of-contents)
+  - [1. Fundamental Concepts](#1-fundamental-concepts)
+    - [1.1 Quantum Physics \& Energy Resonance](#11-quantum-physics--energy-resonance)
+    - [1.2 Quantum Computers \& Business Benefits](#12-quantum-computers--business-benefits)
+    - [1.3 IBM Quantum API Access](#13-ibm-quantum-api-access)
+    - [1.4 IBM Qiskit Framework](#14-ibm-qiskit-framework)
+    - [1.5 AerSimulator: Quantum Simulator](#15-aersimulator-quantum-simulator)
+    - [1.6 Qubits \& 4-Qubit Code Example](#16-qubits--4-qubit-code-example)
+    - [1.7 Drug Formula Case Study (Qubit 2 = 1)](#17-drug-formula-case-study-qubit-2--1)
+    - [1.8 Qiskit vs OpenQASM](#18-qiskit-vs-openqasm)
+    - [1.9 IBM Quantum Free Execution Quota](#19-ibm-quantum-free-execution-quota)
+  - [2. System Architecture \& Qubit Concepts](#2-system-architecture--qubit-concepts)
+    - [2.1 Architecture Diagram Overview](#21-architecture-diagram-overview)
+    - [2.2 Qubit Concepts \& Quantum Elements](#22-qubit-concepts--quantum-elements)
+  - [3. Evidence \& Step-by-Step Implementation](#3-evidence--step-by-step-implementation)
+    - [3.1 Environment \& Setup Evidence](#31-environment--setup-evidence)
+      - [1. Python in Virtual Environment](#1-python-in-virtual-environment)
+      - [2. Requirements File Configuration](#2-requirements-file-configuration)
+      - [3. Package Installation Logs](#3-package-installation-logs)
+    - [3.2 Simulation Execution Evidence](#32-simulation-execution-evidence)
+      - [4. Python Qiskit Simulation Output](#4-python-qiskit-simulation-output)
+    - [3.3 IBM Quantum Platform \& QPU Execution Evidence](#33-ibm-quantum-platform--qpu-execution-evidence)
+      - [6. IBM Quantum Account Registration](#6-ibm-quantum-account-registration)
+      - [7. IBM Quantum Dashboard Overview](#7-ibm-quantum-dashboard-overview)
+      - [9. IBM Quantum Backend Instance Details](#9-ibm-quantum-backend-instance-details)
+      - [10. Qiskit Code Conversion to OpenQASM](#10-qiskit-code-conversion-to-openqasm)
+      - [11. Submitting OpenQASM Circuit](#11-submitting-openqasm-circuit)
+      - [12. Hardware Job Processing Stage 1](#12-hardware-job-processing-stage-1)
+      - [13. Hardware Job Processing Stage 2](#13-hardware-job-processing-stage-2)
+      - [14. QPU Execution Result \& Census Histogram](#14-qpu-execution-result--census-histogram)
+      - [15. Alternative API Token Configuration](#15-alternative-api-token-configuration)
 
 ---
 
-## 🔬 2. Simulasi Nyata
+## 1. Fundamental Concepts
 
-Jalankan simulasi lokal (AerSimulator, 2048 shots):
+### 1.1 Quantum Physics & Energy Resonance
+Quantum physics is the study of matter and energy at the atomic and subatomic levels. Unlike classical physics, quantum particles exhibit wave-particle duality, superposition, and quantum entanglement.
 
-```bash
-python quantum_circuit.py
+IBM Quantum hardware uses **superconducting transmon qubits** based on Josephson Junction LC circuits. Energy resonance occurs when microwaves excite quantum energy states (seeking ground states or transitions), allowing precise manipulation of quantum information without relying on free electron spins.
+
+### 1.2 Quantum Computers & Business Benefits
+A quantum computer is a computing device that harnesses the laws of quantum mechanics to process information. While classical computers rely on binary bits (`0` or `1`), quantum computers process complex quantum states.
+
+**Key Benefits:**
+- **Molecular & Chemical Simulation:** Accelerates drug discovery and material science by simulating complex molecular electronic structures.
+- **Optimization:** Solves logistics, financial portfolio balancing, and routing problems exponentially faster.
+- **Cryptography & Security:** Enhances encryption models and enables quantum key distribution (QKD).
+
+### 1.3 IBM Quantum API Access
+IBM provides cloud-based access to real quantum hardware (QPUs) and high-performance simulators through IBM Quantum Platform.
+
+- **Platform URL:** [https://quantum.ibm.com](https://quantum.ibm.com)
+- **API Endpoint / Services:** Integrated via `qiskit-ibm-runtime` to submit jobs directly to IBM Quantum backends.
+
+### 1.4 IBM Qiskit Framework
+**Qiskit** is an open-source Python SDK developed by IBM for working with quantum computers at the level of circuits, pulse sequences, and algorithms. It allows developers to create quantum programs in Python and execute them on local simulators or IBM quantum devices.
+
+### 1.5 AerSimulator: Quantum Simulator
+`AerSimulator()` is a high-performance quantum simulator included in the `qiskit-aer` package. It mimics real quantum hardware on a classical machine. Using `AerSimulator()` allows developers to build, test, and debug quantum algorithms locally before consuming real quantum execution time on actual QPUs.
+
+### 1.6 Qubits & 4-Qubit Code Example
+A **qubit** (quantum bit) is the basic unit of quantum information. A qubit can exist in a state of $|0\rangle$, $|1\rangle$, or a linear superposition of both:
+
+$$|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$$
+
+When working with 4 qubits (representing 4 qubit registers/quantum parameters), the system can hold $2^4 = 16$ simultaneous state combinations.
+
+```python
+from qiskit import QuantumCircuit, transpile
+from qiskit_aer import AerSimulator
+
+# Initialize a 4-qubit circuit with 4 classical bit registers
+qc = QuantumCircuit(4, 4)
+
+# Apply Hadamard gates to put all 4 qubits into superposition
+qc.h([0, 1, 2, 3])
+
+# Measure all qubits
+qc.measure([0, 1, 2, 3], [0, 1, 2, 3])
+
+# Execute on AerSimulator
+simulator = AerSimulator()
+transpiled_qc = transpile(qc, simulator)
+result = simulator.run(transpiled_qc, shots=1024).result()
+print("Measurement Results:", result.get_counts())
 ```
 
-### Contoh Output yang Diharapkan
+### 1.7 Drug Formula Case Study (Qubit 2 = 1)
+In drug discovery, 4 qubits can model a chemical compound where the 4th qubit represents a specific active ingredient parameter. To find a valid molecular formula, a binding constraint requires **Qubit 2 to always equal 1**.
 
-Karena simulator ideal, hasil akan sangat dekat dengan 50/50, dengan sedikit
-fluktuasi sampling karena jumlah shot terbatas:
+Grover's Search Algorithm is utilized to amplify states satisfying $Qubit_2 = 1$:
 
-```
-======================================================================
- SIRKUIT KUANTUM KUSTOM - 10 QUBIT / GHZ-3 STATE
-======================================================================
-        ┌───┐   ░                              ┌─┐
-   q_0: ┤ H ├─■─■─░───────────────────────────┤M├──────
-        └───┘ │ │ ░ ┌─┐                       └╥┘┌─┐
-   q_1: ──────■─┼─░─┤M├────────────────────────╫─┤M├───
-              │ │ ░ └╥┘┌─┐                    ║ └╥┘┌─┐
-   q_2: ────────■─░──╫─┤M├─────────────────────╫──╫─┤M├─
-              · · ·  ·  ·  ·                   ·  ·  ·
- c_0: ═══════════════╩═════════════════════════╩══╩═════
- ...
+```python
+from qiskit import QuantumCircuit, transpile
+from qiskit.circuit.library import GroverOperator
+from qiskit_aer import AerSimulator
 
-----------------------------------------------------------------------
- Jumlah Qubit   : 10
- Jumlah Shot    : 2048
- Simulator      : AerSimulator (ideal)
- Gate           : H(q0), CNOT(q0->q1), CNOT(q0->q2)
-----------------------------------------------------------------------
+# 1. Define Oracle for condition: Qubit 2 MUST be 1
+oracle = QuantumCircuit(4)
+oracle.z(2)  # Phase flip states where Qubit 2 = 1
 
- Hasil Pengukuran (Counts):
- Bitstring      Jumlah   Probabilitas
- ------------   ------   -----------
- 0000000000     1031     50.3%
- 0000000111     1017     49.7%
+# 2. Build Grover Operator
+grover_op = GroverOperator(oracle)
 
- Total shots     : 2048
- Keterangan      : Qubit 0-2 membentuk GHZ-3
-                   (|000> + |111>)/sqrt(2)
-                   Qubit 3-9 selalu |0>
+# 3. Build Main Circuit
+qc = QuantumCircuit(4, 4)
+qc.h([0, 1, 2, 3])               # Uniform superposition
+qc.append(grover_op, [0, 1, 2, 3]) # Amplify valid target states
+qc.measure([0, 1, 2, 3], [0, 1, 2, 3])
 
- Histogram tersimpan : output/histogram_ghz3.png
- QASM tersimpan     : output/circuit.qasm
-======================================================================
+# 4. Simulate & Filter
+simulator = AerSimulator()
+transpiled_qc = transpile(qc, simulator)
+counts = simulator.run(transpiled_qc, shots=1024).result().get_counts()
+
+# Note: Qiskit binary index is right-to-left (Index 1 is Qubit 2)
+target_group = {state: count for state, count in counts.items() if state[1] == '1'}
+print("Filtered Target States (Qubit 2 = 1):", target_group)
 ```
 
-> Angka sebenarnya akan sedikit berbeda di tiap run (± beberapa shot),
-> namun selalu mendekati 1024/1024.
+### 1.8 Qiskit vs OpenQASM
+- **Qiskit:** A high-level Python software development kit (SDK) used to construct, manipulate, and analyze quantum algorithms programmatically.
+- **OpenQASM (Quantum Assembly Language):** An open intermediate representation for quantum instructions (standard extension `.qasm`). It acts like machine-level assembly for quantum computers, allowing circuits to be exported, transferred, and executed across different hardware vendors.
+
+### 1.9 IBM Quantum Free Execution Quota
+IBM Quantum provides a **Free Plan** with an allocated **Quantum Processing Unit (QPU) Execution Time of 10 minutes per 28-day period (monthly cycle)**. This quota applies to real quantum hardware jobs, while local simulations using `AerSimulator()` remain completely free and unlimited.
 
 ---
 
-## 🐳 3. Menjalankan dengan Docker
+## 2. System Architecture & Qubit Concepts
 
-### Persiapan
-Pastikan Docker Desktop sudah berjalan.
+### 2.1 Architecture Diagram Overview
+The system architecture illustrates the full workflow from quantum circuit design to execution:
 
-### Jalankan simulasi sekali (satu shot run)
-```bash
-docker compose up --build quantum-sim
-```
+![Architecture Diagram](design/aristektur.png)
 
-### Jalankan JupyterLab interaktif
-```bash
-docker compose up --build jupyter
-```
-Lalu buka di browser: **http://localhost:8888** — token: `quantum`
 
-Buka notebook `quantum_circuit.ipynb` dan jalankan semua sel.
-
-### Menghentikan semua container
-```bash
-docker compose down
-```
+### 2.2 Qubit Concepts & Quantum Elements
+- **Superposition State ($H$ Gate):** Prepares all 4 qubits in an equal probability distribution across all $2^4 = 16$ computational basis states.
+- **Oracle Phase Gate ($Z$ Gate):** Applies a phase shift to target state configurations meeting the criteria (Qubit 2 = 1).
+- **Diffuser Operator:** Amplifies the probability amplitude of target states while suppressing non-target states.
+- **Measurement ($M$ Gate):** Collapses quantum wavefunctions into classical bit values (`0` or `1`) stored in 4 classical registers (`c[0..3]`).
 
 ---
 
-## 📁 Struktur Proyek
+## 3. Evidence & Step-by-Step Implementation
 
-```
-├── quantum_circuit.py    # Skrip simulasi utama (siap dijalankan)
-├── quantum_circuit.ipynb # Notebook Jupyter interaktif
-├── requirements.txt      # Dependensi Python
-├── Dockerfile            # Image Python + Qiskit + Jupyter
-├── docker-compose.yml    # Orchestrasi (simulasi + JupyterLab)
-├── .gitignore
-└── README.md             # Dokumentasi ini
-```
+This section details all execution evidence artifacts located in the `ss/` folder.
 
----
+### 3.1 Environment & Setup Evidence
 
-## 🚀 Menjalankan Lokal (tanpa Docker)
+#### 1. Python in Virtual Environment
+![1-python-in-venv.png](ss/1-python-in-venv.png)
+- **Description:** Verifies that Python is executing within an isolated virtual environment (`.venv`). This ensures package independence and clean dependency management for quantum development.
 
-```bash
-# 1. Buat virtual environment
-python -m venv .venv
+#### 2. Requirements File Configuration
+![2-python-requriment-qiskit.png](ss/2-python-requriment-qiskit.png)
+- **Description:** Displays the project `requirements.txt` file listing required quantum dependencies, including `qiskit`, `qiskit-aer`, and `matplotlib` for circuit visualizations.
 
-# 2. Aktifkan (Windows PowerShell)
-.venv\Scripts\Activate.ps1
-
-# 3. Install dependensi
-pip install -r requirements.txt
-
-# 4. Jalankan simulasi
-python quantum_circuit.py
-
-# 5. (Opsional) Jalankan JupyterLab
-jupyter lab
-```
+#### 3. Package Installation Logs
+![3-python-install-requirment-qiskit.png](ss/3-python-install-requirment-qiskit.png)
+- **Description:** Displays terminal output from `pip install -r requirements.txt`. Confirms successful compilation and installation of Qiskit SDK modules.
 
 ---
 
-## 📊 Interpretasi Fisika
+### 3.2 Simulation Execution Evidence
 
-Sirkuit ini menghasilkan **state GHZ-3**: tiga qubit (0,1,2) terjerat
-sempurna, sementara qubit 3–9 tetap berada pada `|0⟩`. Ketika diukur,
-ketiga qubit selalu muncul **identik** — semuanya `0` atau semuanya `1` —
-dengan probabilitas masing-masing 50%. Ini adalah contoh klasik korelasi
-non-lokal dalam mekanika kuantum.
+#### 4. Python Qiskit Simulation Output
+![4-python-qiskit-simulation-resultt.png](ss/4-python-qiskit-simulation-resultt.png)
+- **Description:** Shows the execution of `main.py` using `AerSimulator()`. It displays the census distribution across 1024 shots, successfully filtering states where Qubit 2 equals 1 and identifying the highest frequency target bitstring.
+
+---
+
+### 3.3 IBM Quantum Platform & QPU Execution Evidence
+
+#### 6. IBM Quantum Account Registration
+![6-ibm-quantum-computer-registier.png](ss/6-ibm-quantum-computer-registier.png)
+- **Description:** Captures the sign-up and authentication process on IBM Quantum Platform ([https://quantum.ibm.com](https://quantum.ibm.com)), creating user credentials to access real quantum hardware.
+
+#### 7. IBM Quantum Dashboard Overview
+![7-ibm-quantum-computer-platform-dashboard.png](ss/7-ibm-quantum-computer-platform-dashboard.png)
+- **Description:** Displays the main IBM Quantum Cloud Dashboard. Shows active API tokens, available QPU systems, pending jobs, and the 10-minute free execution time quota per 28-day monthly cycle.
+
+#### 9. IBM Quantum Backend Instance Details
+![9-ibm-quantum-computer-detail-instance.png](ss/9-ibm-quantum-computer-detail-instance.png)
+- **Description:** Details specific real quantum processor instances (such as IBM Eagle / Heron processors), displaying operational parameters like qubit count, error rates, and queue status.
+
+#### 10. Qiskit Code Conversion to OpenQASM
+![10-ibm-quantum-computer-convert-qiskit-to-openqsam.png](ss/10-ibm-quantum-computer-convert-qiskit-to-openqsam.png)
+- **Description:** Illustrates translating Python Qiskit circuits (`main.py`) into standardized OpenQASM 3.0 format (`main.qasm`) for cross-platform hardware compatibility.
+
+#### 11. Submitting OpenQASM Circuit
+![11-ibm-quantum-computer-convert-qiskit-to-openqsam-run-circuit.png](ss/11-ibm-quantum-computer-convert-qiskit-to-openqsam-run-circuit.png)
+- **Description:** Shows the submission interface on IBM Quantum Composer where OpenQASM 3.0 code is loaded and prepared for execution on IBM backends.
+
+#### 12. Hardware Job Processing Stage 1
+![12-ibm-quantum-computer-convert-qiskit-to-openqsam-run-circuit-in-proses.png](ss/12-ibm-quantum-computer-convert-qiskit-to-openqsam-run-circuit-in-proses.png)
+- **Description:** Displays the initial job queue state after submitting the circuit to an IBM Quantum hardware backend.
+
+#### 13. Hardware Job Processing Stage 2
+![13-ibm-quantum-computer-convert-qiskit-to-openqsam-run-circuit-in-proses-2.png](ss/13-ibm-quantum-computer-convert-qiskit-to-openqsam-run-circuit-in-proses-2.png)
+- **Description:** Tracks active hardware execution progress as the quantum processor executes gate sequences and performs measurements.
+
+#### 14. QPU Execution Result & Census Histogram
+![14-ibm-quantum-computer-convert-qiskit-to-openqsam-run-circuit-in-result-sensus-mesuaring.png](ss/14-ibm-quantum-computer-convert-qiskit-to-openqsam-run-circuit-in-result-sensus-mesuaring.png)
+- **Description:** Displays final measurement census results directly from IBM Quantum hardware. Shows count distributions and probability charts for measured qubit states.
+
+#### 15. Alternative API Token Configuration
+![15-ibm-quantum-computer-create-api-alternatif.png](ss/15-ibm-quantum-computer-create-api-alternatif.png)
+- **Description:** Demonstrates creating and managing API tokens in IBM Quantum settings to authenticate programmatically via Python scripts.
