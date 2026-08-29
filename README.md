@@ -3,24 +3,39 @@
 This repository contains a comprehensive guide and hands-on laboratory implementation for quantum computing using IBM Qiskit and OpenQASM. It demonstrates quantum physics fundamentals, resonance simulation, and Grover's algorithm applied to a 4-qubit drug molecular formula search on both local simulators (`AerSimulator`) and real IBM Quantum hardware.
 
 ## Table of Contents
-- [1. Fundamental Concepts](#1-fundamental-concepts)
-  - [1.1 Quantum Physics & Energy Resonance](#11-quantum-physics--energy-resonance)
-  - [1.2 Why Quantum Computers Are Needed](#12-why-quantum-computers-are-needed)
-  - [1.3 Quantum Computers & Business Benefits](#13-quantum-computers--business-benefits)
-  - [1.4 IBM Quantum API Access](#14-ibm-quantum-api-access)
-  - [1.5 IBM Qiskit Framework](#15-ibm-qiskit-framework)
-  - [1.6 AerSimulator: Quantum Simulator](#16-aersimulator-quantum-simulator)
-  - [1.7 Qubits & 4-Qubit Code Example](#17-qubits--4-qubit-code-example)
-  - [1.8 Drug Formula Case Study (Qubit 2 = 1)](#18-drug-formula-case-study-qubit-2--1)
-  - [1.9 Qiskit vs OpenQASM](#19-qiskit-vs-openqasm)
-  - [1.10 IBM Quantum Free Execution Quota](#110-ibm-quantum-free-execution-quota)
-- [2. System Architecture & Qubit Concepts](#2-system-architecture--qubit-concepts)
-  - [2.1 Architecture Diagram Overview](#21-architecture-diagram-overview)
-  - [2.2 Qubit Concepts & Quantum Elements](#22-qubit-concepts--quantum-elements)
-- [3. Evidence & Step-by-Step Implementation](#3-evidence--step-by-step-implementation)
-  - [3.1 Environment & Setup Evidence](#31-environment--setup-evidence)
-  - [3.2 Simulation Execution Evidence](#32-simulation-execution-evidence)
-  - [3.3 IBM Quantum Platform & QPU Execution Evidence](#33-ibm-quantum-platform--qpu-execution-evidence)
+- [⚛️ Quantum Physics \& IBM Qiskit Quantum Computing](#️-quantum-physics--ibm-qiskit-quantum-computing)
+  - [Table of Contents](#table-of-contents)
+  - [1. Fundamental Concepts](#1-fundamental-concepts)
+    - [1.1 Quantum Physics \& Energy Resonance](#11-quantum-physics--energy-resonance)
+    - [1.2 Why Quantum Computers Are Needed](#12-why-quantum-computers-are-needed)
+    - [1.3 Quantum Computers \& Business Benefits](#13-quantum-computers--business-benefits)
+    - [1.4 IBM Quantum API Access](#14-ibm-quantum-api-access)
+    - [1.5 IBM Qiskit Framework](#15-ibm-qiskit-framework)
+    - [1.6 AerSimulator: Quantum Simulator](#16-aersimulator-quantum-simulator)
+    - [1.7 Qubits \& 4-Qubit Code Example](#17-qubits--4-qubit-code-example)
+    - [1.8 Drug Formula Case Study (Qubit 2 = 1)](#18-drug-formula-case-study-qubit-2--1)
+    - [1.9 Qiskit vs OpenQASM](#19-qiskit-vs-openqasm)
+    - [1.10 IBM Quantum Free Execution Quota](#110-ibm-quantum-free-execution-quota)
+  - [2. System Architecture \& Qubit Concepts](#2-system-architecture--qubit-concepts)
+    - [2.1 Architecture Diagram Overview](#21-architecture-diagram-overview)
+    - [2.2 Qubit Concepts \& Quantum Elements](#22-qubit-concepts--quantum-elements)
+  - [3. Evidence \& Step-by-Step Implementation](#3-evidence--step-by-step-implementation)
+    - [3.1 Environment \& Setup Evidence](#31-environment--setup-evidence)
+      - [1. Python in Virtual Environment](#1-python-in-virtual-environment)
+      - [2. Requirements File Configuration](#2-requirements-file-configuration)
+      - [3. Package Installation Logs](#3-package-installation-logs)
+    - [3.2 Simulation Execution Evidence](#32-simulation-execution-evidence)
+      - [4. Python Qiskit Simulation Output](#4-python-qiskit-simulation-output)
+    - [3.3 IBM Quantum Platform \& QPU Execution Evidence](#33-ibm-quantum-platform--qpu-execution-evidence)
+      - [6. IBM Quantum Account Registration](#6-ibm-quantum-account-registration)
+      - [7. IBM Quantum Dashboard Overview](#7-ibm-quantum-dashboard-overview)
+      - [9. IBM Quantum Backend Instance Details](#9-ibm-quantum-backend-instance-details)
+      - [10. Qiskit Code Conversion to OpenQASM](#10-qiskit-code-conversion-to-openqasm)
+      - [11. Submitting OpenQASM Circuit](#11-submitting-openqasm-circuit)
+      - [12. Hardware Job Processing Stage 1](#12-hardware-job-processing-stage-1)
+      - [13. Hardware Job Processing Stage 2](#13-hardware-job-processing-stage-2)
+      - [14. QPU Execution Result \& Census Histogram](#14-qpu-execution-result--census-histogram)
+      - [15. Alternative API Token Configuration](#15-alternative-api-token-configuration)
 
 ---
 
@@ -134,34 +149,6 @@ The system architecture illustrates the full workflow from quantum circuit desig
 
 ![Architecture Diagram](design/aristektur.png)
 
-```
-+-------------------------------------------------------------------+
-|                        Python & Qiskit SDK                        |
-|   (QuantumCircuit, Hadamard Superposition, Grover Oracle Z Gate)  |
-+-------------------------------------------------------------------+
-                                  |
-                                  v
-+-------------------------------------------------------------------+
-|                     OpenQASM 3.0 Intermediate                     |
-|            (Assembly Gates: h q[i], z q[2], ccx, measure)         |
-+-------------------------------------------------------------------+
-                                  |
-                +-----------------+-----------------+
-                |                                   |
-                v                                   v
-+-------------------------------+   +-------------------------------+
-|  Local Simulator Execution    |   |  IBM Quantum Hardware (QPU)   |
-|   (qiskit_aer.AerSimulator)   |   |   (Cloud Job & Hardware Exec) |
-+-------------------------------+   +-------------------------------+
-                |                                   |
-                +-----------------+-----------------+
-                                  |
-                                  v
-+-------------------------------------------------------------------+
-|                 Measurement & Statistical Analysis                 |
-|             (Filtering Target States where Qubit 2 = 1)          |
-+-------------------------------------------------------------------+
-```
 
 ### 2.2 Qubit Concepts & Quantum Elements
 - **Superposition State ($H$ Gate):** Prepares all 4 qubits in an equal probability distribution across all $2^4 = 16$ computational basis states.
