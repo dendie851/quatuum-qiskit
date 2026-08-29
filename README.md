@@ -5,16 +5,15 @@ This repository contains a comprehensive guide and hands-on laboratory implement
 ## Table of Contents
 - [1. Fundamental Concepts](#1-fundamental-concepts)
   - [1.1 Quantum Physics & Energy Resonance](#11-quantum-physics--energy-resonance)
-  - [1.2 Electron Resonance & Ground State Optimization](#12-electron-resonance--ground-state-optimization)
-  - [1.3 Why Quantum Computers Are Needed](#13-why-quantum-computers-are-needed)
-  - [1.4 Quantum Computers & Business Benefits](#14-quantum-computers--business-benefits)
-  - [1.5 IBM Quantum API Access](#15-ibm-quantum-api-access)
-  - [1.6 IBM Qiskit Framework](#16-ibm-qiskit-framework)
-  - [1.7 AerSimulator: Quantum Simulator](#17-aersimulator-quantum-simulator)
-  - [1.8 Qubits & 4-Qubit Code Example](#18-qubits--4-qubit-code-example)
-  - [1.9 Drug Formula Case Study (Qubit 2 = 1)](#19-drug-formula-case-study-qubit-2--1)
-  - [1.10 Qiskit vs OpenQASM](#110-qiskit-vs-openqasm)
-  - [1.11 IBM Quantum Free Execution Quota](#111-ibm-quantum-free-execution-quota)
+  - [1.2 Why Quantum Computers Are Needed](#12-why-quantum-computers-are-needed)
+  - [1.3 Quantum Computers & Business Benefits](#13-quantum-computers--business-benefits)
+  - [1.4 IBM Quantum API Access](#14-ibm-quantum-api-access)
+  - [1.5 IBM Qiskit Framework](#15-ibm-qiskit-framework)
+  - [1.6 AerSimulator: Quantum Simulator](#16-aersimulator-quantum-simulator)
+  - [1.7 Qubits & 4-Qubit Code Example](#17-qubits--4-qubit-code-example)
+  - [1.8 Drug Formula Case Study (Qubit 2 = 1)](#18-drug-formula-case-study-qubit-2--1)
+  - [1.9 Qiskit vs OpenQASM](#19-qiskit-vs-openqasm)
+  - [1.10 IBM Quantum Free Execution Quota](#110-ibm-quantum-free-execution-quota)
 - [2. System Architecture & Qubit Concepts](#2-system-architecture--qubit-concepts)
   - [2.1 Architecture Diagram Overview](#21-architecture-diagram-overview)
   - [2.2 Qubit Concepts & Quantum Elements](#22-qubit-concepts--quantum-elements)
@@ -32,15 +31,14 @@ Quantum physics is the study of matter and energy at the atomic and subatomic le
 
 IBM Quantum hardware uses **superconducting transmon qubits** based on Josephson Junction LC circuits. Energy resonance occurs when microwaves excite quantum energy states (seeking ground states or transitions), allowing precise manipulation of quantum information without relying on free electron spins.
 
-### 1.2 Electron Resonance & Ground State Optimization
-Electron resonance occurs when electrons interact and seek their lowest, most comfortable energy state (ground state). In chemical reactions and molecular bonding, electrons naturally rearrange their quantum interaction states to find the optimal, most stable energy configuration. Quantum mechanics models these electron interaction energy landscapes accurately.
+### 1.2 Why Quantum Computers Are Needed
+Electron resonance occurs when electrons interact and seek their lowest, most comfortable energy state (ground state). In chemical reactions, electrons naturally rearrange their interactions to find the optimal combination. Quantum mechanics models these electron interaction energy landscapes accurately.
 
-### 1.3 Why Quantum Computers Are Needed
 Classical supercomputers simulate molecular interactions by calculating electron positions sequentially. However, because electron interaction states grow exponentially ($2^N$ for $N$ electrons), classical computers quickly hit an insurmountable computational wall when simulating even medium-sized molecules (like caffeine or penicillin).
 
 Quantum computers are needed because they process information natively using the exact quantum principles (superposition and entanglement) that govern nature. Instead of guessing billions of combinations one by one, a quantum computer evaluates all electron interaction states simultaneously to find optimal ground-state energy configurations in seconds.
 
-### 1.4 Quantum Computers & Business Benefits
+### 1.3 Quantum Computers & Business Benefits
 A quantum computer is a computing device that harnesses the laws of quantum mechanics to process information. While classical computers rely on binary bits (`0` or `1`), quantum computers process complex quantum states.
 
 **Key Benefits:**
@@ -48,19 +46,19 @@ A quantum computer is a computing device that harnesses the laws of quantum mech
 - **Optimization:** Solves logistics, financial portfolio balancing, and routing problems exponentially faster.
 - **Cryptography & Security:** Enhances encryption models and enables quantum key distribution (QKD).
 
-### 1.5 IBM Quantum API Access
+### 1.4 IBM Quantum API Access
 IBM provides cloud-based access to real quantum hardware (QPUs) and high-performance simulators through IBM Quantum Platform.
 
 - **Platform URL:** [https://quantum.ibm.com](https://quantum.ibm.com)
 - **API Endpoint / Services:** Integrated via `qiskit-ibm-runtime` to submit jobs directly to IBM Quantum backends.
 
-### 1.6 IBM Qiskit Framework
+### 1.5 IBM Qiskit Framework
 **Qiskit** is an open-source Python SDK developed by IBM for working with quantum computers at the level of circuits, pulse sequences, and algorithms. It allows developers to create quantum programs in Python and execute them on local simulators or IBM quantum devices.
 
-### 1.7 AerSimulator: Quantum Simulator
+### 1.6 AerSimulator: Quantum Simulator
 `AerSimulator()` is a high-performance quantum simulator included in the `qiskit-aer` package. It mimics real quantum hardware on a classical machine. Using `AerSimulator()` allows developers to build, test, and debug quantum algorithms locally before consuming real quantum execution time on actual QPUs.
 
-### 1.8 Qubits & 4-Qubit Code Example
+### 1.7 Qubits & 4-Qubit Code Example
 A **qubit** (quantum bit) is the basic unit of quantum information. A qubit can exist in a state of $|0\rangle$, $|1\rangle$, or a linear superposition of both:
 
 $$|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$$
@@ -87,7 +85,7 @@ result = simulator.run(transpiled_qc, shots=1024).result()
 print("Measurement Results:", result.get_counts())
 ```
 
-### 1.9 Drug Formula Case Study (Qubit 2 = 1)
+### 1.8 Drug Formula Case Study (Qubit 2 = 1)
 In drug discovery, 4 qubits can model a chemical compound where the 4th qubit represents a specific active ingredient parameter. To find a valid molecular formula, a binding constraint requires **Qubit 2 to always equal 1**.
 
 Grover's Search Algorithm is utilized to amplify states satisfying $Qubit_2 = 1$:
@@ -120,11 +118,11 @@ target_group = {state: count for state, count in counts.items() if state[1] == '
 print("Filtered Target States (Qubit 2 = 1):", target_group)
 ```
 
-### 1.10 Qiskit vs OpenQASM
+### 1.9 Qiskit vs OpenQASM
 - **Qiskit:** A high-level Python software development kit (SDK) used to construct, manipulate, and analyze quantum algorithms programmatically.
 - **OpenQASM (Quantum Assembly Language):** An open intermediate representation for quantum instructions (standard extension `.qasm`). It acts like machine-level assembly for quantum computers, allowing circuits to be exported, transferred, and executed across different hardware vendors.
 
-### 1.11 IBM Quantum Free Execution Quota
+### 1.10 IBM Quantum Free Execution Quota
 IBM Quantum provides a **Free Plan** with an allocated **Quantum Processing Unit (QPU) Execution Time of 10 minutes per 28-day period (monthly cycle)**. This quota applies to real quantum hardware jobs, while local simulations using `AerSimulator()` remain completely free and unlimited.
 
 ---
@@ -224,7 +222,7 @@ This section details all execution evidence artifacts located in the `ss/` folde
 - **Description:** Shows the submission interface on IBM Quantum Composer where OpenQASM 3.0 code is loaded and prepared for execution on IBM backends.
 
 #### 12. Hardware Job Processing Stage 1
-![12-ibm-quantum-computer-convert-qiskit-to-openqsam-run-circuit-in-proses.png](ss/12-ibm-quantum-circuit-convert-qiskit-to-openqsam-run-circuit-in-proses.png)
+![12-ibm-quantum-computer-convert-qiskit-to-openqsam-run-circuit-in-proses.png](ss/12-ibm-quantum-computer-convert-qiskit-to-openqsam-run-circuit-in-proses.png)
 - **Description:** Displays the initial job queue state after submitting the circuit to an IBM Quantum hardware backend.
 
 #### 13. Hardware Job Processing Stage 2
