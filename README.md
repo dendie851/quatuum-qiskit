@@ -39,7 +39,7 @@ This repository contains a comprehensive guide and hands-on laboratory implement
       - [14. QPU Execution Result \& Census Histogram](#14-qpu-execution-result--census-histogram)
       - [15. Alternative API Token Configuration](#15-alternative-api-token-configuration)
 
----
+
 
 ## 1. Fundamental Concepts
 
@@ -142,7 +142,7 @@ print("Filtered Target States (Qubit 2 = 1):", target_group)
 ### 1.10 IBM Quantum Free Execution Quota
 IBM Quantum provides a **Free Plan** with an allocated **Quantum Processing Unit (QPU) Execution Time of 10 minutes per 28-day period (monthly cycle)**. This quota applies to real quantum hardware jobs, while local simulations using `AerSimulator()` remain completely free and unlimited.
 
----
+
 
 ## 2. System Architecture & Qubit Concepts
 
@@ -158,7 +158,7 @@ The system architecture illustrates the full workflow from quantum circuit desig
 - **Diffuser Operator:** Amplifies the probability amplitude of target states while suppressing non-target states.
 - **Measurement ($M$ Gate):** Collapses quantum wavefunctions into classical bit values (`0` or `1`) stored in 4 classical registers (`c[0..3]`).
 
----
+
 
 ## 3. Evidence & Step-by-Step Implementation
 
@@ -170,7 +170,7 @@ This section details all execution evidence artifacts located in the `ss/` folde
 ![0-computer-quantum.png](ss/0-computer-quantum.png)
 - **Description:** Illustrates the physical architecture and dilution refrigerator system of a modern quantum computer, housing the superconducting quantum processing unit (QPU) cooled near absolute zero ($0\text{ K} / -273^\circ\text{C}$).
 
----
+
 
 ### 3.2 Environment & Setup Evidence
 
@@ -186,7 +186,7 @@ This section details all execution evidence artifacts located in the `ss/` folde
 ![3-python-install-requirment-qiskit.png](ss/3-python-install-requirment-qiskit.png)
 - **Description:** Displays terminal output from `pip install -r requirements.txt`. Confirms successful compilation and installation of Qiskit SDK modules.
 
----
+
 
 ### 3.3 Simulation Execution Evidence
 
@@ -194,7 +194,7 @@ This section details all execution evidence artifacts located in the `ss/` folde
 ![4-python-qiskit-simulation-resultt.png](ss/4-python-qiskit-simulation-resultt.png)
 - **Description:** Shows the execution of `main.py` using `AerSimulator()`. It displays the census distribution across 1024 shots, successfully filtering states where Qubit 2 equals 1 and identifying the highest frequency target bitstring.
 
----
+
 
 ### 3.4 IBM Quantum Platform & QPU Execution Evidence
 
