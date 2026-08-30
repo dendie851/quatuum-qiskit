@@ -167,8 +167,9 @@ This section details all execution evidence artifacts located in the `ss/` folde
 ### 3.1 Hardware & Overview Evidence
 
 #### 0. Quantum Computer Overview
-![0-computer-quantum.png](ss/0-computer-quantum.png)
-- **Description:** Illustrates the physical architecture and dilution refrigerator system of a modern quantum computer, housing the superconducting quantum processing unit (QPU) cooled near absolute zero ($0\text{ K} / -273^\circ\text{C}$).
+![ Computer Quantum](ss/0-computer-quantum.png)
+
+The University of Tokyo partnered with IBM in 2019, leading to the launch two years later of the gate-based commercial quantum computer known as IBM Quantum System One. IBM
 
 
 
