@@ -20,13 +20,15 @@ This repository contains a comprehensive guide and hands-on laboratory implement
     - [2.1 Architecture Diagram Overview](#21-architecture-diagram-overview)
     - [2.2 Qubit Concepts \& Quantum Elements](#22-qubit-concepts--quantum-elements)
   - [3. Evidence \& Step-by-Step Implementation](#3-evidence--step-by-step-implementation)
-    - [3.1 Environment \& Setup Evidence](#31-environment--setup-evidence)
+    - [3.1 Hardware \& Overview Evidence](#31-hardware--overview-evidence)
+      - [0. Quantum Computer Overview](#0-quantum-computer-overview)
+    - [3.2 Environment \& Setup Evidence](#32-environment--setup-evidence)
       - [1. Python in Virtual Environment](#1-python-in-virtual-environment)
       - [2. Requirements File Configuration](#2-requirements-file-configuration)
       - [3. Package Installation Logs](#3-package-installation-logs)
-    - [3.2 Simulation Execution Evidence](#32-simulation-execution-evidence)
+    - [3.3 Simulation Execution Evidence](#33-simulation-execution-evidence)
       - [4. Python Qiskit Simulation Output](#4-python-qiskit-simulation-output)
-    - [3.3 IBM Quantum Platform \& QPU Execution Evidence](#33-ibm-quantum-platform--qpu-execution-evidence)
+    - [3.4 IBM Quantum Platform \& QPU Execution Evidence](#34-ibm-quantum-platform--qpu-execution-evidence)
       - [6. IBM Quantum Account Registration](#6-ibm-quantum-account-registration)
       - [7. IBM Quantum Dashboard Overview](#7-ibm-quantum-dashboard-overview)
       - [9. IBM Quantum Backend Instance Details](#9-ibm-quantum-backend-instance-details)
@@ -162,7 +164,15 @@ The system architecture illustrates the full workflow from quantum circuit desig
 
 This section details all execution evidence artifacts located in the `ss/` folder.
 
-### 3.1 Environment & Setup Evidence
+### 3.1 Hardware & Overview Evidence
+
+#### 0. Quantum Computer Overview
+![0-computer-quantum.png](ss/0-computer-quantum.png)
+- **Description:** Illustrates the physical architecture and dilution refrigerator system of a modern quantum computer, housing the superconducting quantum processing unit (QPU) cooled near absolute zero ($0\text{ K} / -273^\circ\text{C}$).
+
+---
+
+### 3.2 Environment & Setup Evidence
 
 #### 1. Python in Virtual Environment
 ![1-python-in-venv.png](ss/1-python-in-venv.png)
@@ -178,7 +188,7 @@ This section details all execution evidence artifacts located in the `ss/` folde
 
 ---
 
-### 3.2 Simulation Execution Evidence
+### 3.3 Simulation Execution Evidence
 
 #### 4. Python Qiskit Simulation Output
 ![4-python-qiskit-simulation-resultt.png](ss/4-python-qiskit-simulation-resultt.png)
@@ -186,7 +196,7 @@ This section details all execution evidence artifacts located in the `ss/` folde
 
 ---
 
-### 3.3 IBM Quantum Platform & QPU Execution Evidence
+### 3.4 IBM Quantum Platform & QPU Execution Evidence
 
 #### 6. IBM Quantum Account Registration
 ![6-ibm-quantum-computer-registier.png](ss/6-ibm-quantum-computer-registier.png)
